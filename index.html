@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoolRide SG</title>
+  <link rel="stylesheet" href="css/game.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════════
+       TITLE SCREEN
+  ════════════════════════════════════════════════ -->
+  <div id="screen-title" class="game-screen">
+    <div id="title-skyline" aria-hidden="true">
+      <span class="sky-b" style="height:140px;width:22px;left:4%"></span>
+      <span class="sky-b" style="height:90px; width:18px;left:7%"></span>
+      <span class="sky-b" style="height:110px;width:20px;left:10%"></span>
+      <span class="sky-b" style="height:180px;width:28px;left:14%"></span>
+      <span class="sky-b" style="height:130px;width:24px;left:18%"></span>
+      <span class="sky-b" style="height:200px;width:16px;left:22%"></span>
+      <span class="sky-b" style="height:160px;width:26px;left:25%"></span>
+      <span class="sky-b" style="height:220px;width:30px;left:29%"></span>
+      <span class="sky-b" style="height:260px;width:20px;left:34%"></span>
+      <span class="sky-b" style="height:180px;width:32px;left:38%"></span>
+      <span class="sky-b" style="height:300px;width:24px;left:43%"></span>
+      <span class="sky-b" style="height:240px;width:18px;left:47%"></span>
+      <span class="sky-b" style="height:200px;width:28px;left:51%"></span>
+      <span class="sky-b" style="height:170px;width:20px;left:55%"></span>
+      <span class="sky-b" style="height:140px;width:16px;left:59%"></span>
+      <span class="sky-b" style="height:100px;width:22px;left:63%"></span>
+      <span class="sky-b" style="height:120px;width:26px;left:67%"></span>
+      <span class="sky-b" style="height:80px; width:18px;left:71%"></span>
+      <span class="sky-b" style="height:110px;width:20px;left:75%"></span>
+      <span class="sky-b" style="height:90px; width:24px;left:79%"></span>
+      <span class="sky-b" style="height:130px;width:18px;left:83%"></span>
+      <span class="sky-b" style="height:70px; width:22px;left:87%"></span>
+      <span class="sky-b" style="height:100px;width:20px;left:91%"></span>
+      <span class="sky-b" style="height:60px; width:16px;left:95%"></span>
+    </div>
+
+    <div id="title-content">
+      <div id="title-logo">CoolRide <span class="logo-sg">SG</span></div>
+      <div id="title-tagline">Can You Beat the Heat?</div>
+      <div id="title-temp-badge">🌡️ <span id="title-temp-val">35.0</span>°C</div>
+      <div id="title-start" class="blink">Press ENTER to Start</div>
+      <div id="title-team">Thermal Optimizers · YDCT Global Youth Summit 2026</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SELECT SCREEN (3-step: persona → vehicle → route)
+  ════════════════════════════════════════════════ -->
+  <div id="screen-select" class="game-screen hidden">
+    <div id="select-header">
+      <div id="select-step-title">Step 1 of 3: Choose Your Rider</div>
+      <div id="select-breadcrumb">
+        <span class="crumb" id="crumb-0">Rider</span>
+        <span class="crumb-sep">›</span>
+        <span class="crumb" id="crumb-1">Vehicle</span>
+        <span class="crumb-sep">›</span>
+        <span class="crumb" id="crumb-2">Route</span>
+      </div>
+    </div>
+
+    <!-- Step 1 — Persona -->
+    <div id="step-persona" class="select-step">
+      <div class="card-grid" id="persona-grid"></div>
+    </div>
+
+    <!-- Step 2 — Vehicle -->
+    <div id="step-vehicle" class="select-step hidden">
+      <div class="card-grid card-grid-3" id="vehicle-grid"></div>
+    </div>
+
+    <!-- Step 3 — Route -->
+    <div id="step-route" class="select-step hidden">
+      <div class="card-grid card-grid-3" id="route-grid"></div>
+    </div>
+
+    <div id="select-controls">
+      ← → to navigate &nbsp;|&nbsp; <kbd>ENTER</kbd> to confirm &nbsp;|&nbsp; <kbd>ESC</kbd> to go back
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TRANSITION SCREEN (between hot and cool ride)
+  ════════════════════════════════════════════════ -->
+  <div id="screen-transition" class="game-screen hidden">
+    <div id="trans-box">
+      <div id="trans-phase-label" class="phase-badge hot">🔴 STANDARD ROUTE COMPLETE</div>
+
+      <div id="trans-stats-row">
+        <div class="trans-stat">
+          <span class="ts-label">Energy Remaining</span>
+          <span class="ts-val" id="trans-energy">—</span>
+        </div>
+        <div class="trans-stat">
+          <span class="ts-label">Avg WBGT</span>
+          <span class="ts-val" id="trans-wbgt">—</span>
+        </div>
+        <div class="trans-stat">
+          <span class="ts-label">Ambient Temp</span>
+          <span class="ts-val" id="trans-temp">—</span>
+        </div>
+      </div>
+
+      <div id="trans-message">Now try the <strong>CoolRide</strong> route…</div>
+      <div id="trans-sub">Same origin. Same destination. A cooler path.</div>
+
+      <div id="trans-countdown-wrap">
+        <span id="trans-countdown">3</span>
+      </div>
+      <div id="trans-hint">Press <kbd>ENTER</kbd> to continue now</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       RESULTS SCREEN
+  ════════════════════════════════════════════════ -->
+  <div id="screen-results" class="game-screen hidden">
+    <div id="results-inner">
+      <div id="results-logo">CoolRide <span class="logo-sg">SG</span></div>
+      <div id="results-persona"></div>
+
+      <div id="results-table">
+        <!-- Hot column -->
+        <div class="res-col res-hot">
+          <div class="res-col-header">🔴 Standard Route</div>
+          <div class="res-row"><span class="rk">⏱️ Travel time</span><span class="rv" id="res-hot-time">—</span></div>
+          <div class="res-row"><span class="rk">🌡️ Ambient</span><span class="rv" id="res-hot-temp">—</span></div>
+          <div class="res-row"><span class="rk">🥵 WBGT</span><span class="rv" id="res-hot-wbgt">—</span></div>
+          <div class="res-row"><span class="rk">🔋 Energy left</span><span class="rv" id="res-hot-energy">—</span></div>
+          <div class="res-row"><span class="rk">⭐ Comfort</span><span class="rv" id="res-hot-comfort">—</span></div>
+        </div>
+
+        <div id="res-vs">VS</div>
+
+        <!-- Cool column -->
+        <div class="res-col res-cool">
+          <div class="res-col-header">🟢 CoolRide Route</div>
+          <div class="res-row"><span class="rk">⏱️ Travel time</span><span class="rv" id="res-cool-time">—</span></div>
+          <div class="res-row"><span class="rk">🌡️ Ambient</span><span class="rv" id="res-cool-temp">—</span></div>
+          <div class="res-row"><span class="rk">😊 WBGT</span><span class="rv" id="res-cool-wbgt">—</span></div>
+          <div class="res-row"><span class="rk">🔋 Energy left</span><span class="rv" id="res-cool-energy">—</span></div>
+          <div class="res-row"><span class="rk">⭐ Comfort</span><span class="rv" id="res-cool-comfort">—</span></div>
+        </div>
+      </div>
+
+      <div id="results-delta"></div>
+
+      <div id="results-actions">
+        <span><kbd>ENTER</kbd> Play Again</span>
+        <span><kbd>ESC</kbd> Route Select</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       RIDE HUD (shown during RIDE_HOT / RIDE_COOL)
+  ════════════════════════════════════════════════ -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="route-label" class="route-hot">🔴 STANDARD ROUTE — Fastest Path</div>
+    </div>
+    <div id="hud-corners">
+      <div id="hud-left">
+        <div id="wbgt-display">🌡️ WBGT: <span id="wbgt-val">28.3°C</span></div>
+        <div id="comfort-emoji">🥵</div>
+      </div>
+      <div id="hud-right">
+        <div id="energy-label">ENERGY</div>
+        <div id="energy-bar-wrap">
+          <div id="energy-bar"></div>
+        </div>
+        <div id="energy-pct">100%</div>
+      </div>
+    </div>
+    <div id="progress-wrap">
+      <div id="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- Pause overlay -->
+  <div id="pause-overlay" class="hidden">
+    <div id="pause-box">
+      <div id="pause-title">PAUSED</div>
+      <div id="pause-hint">Press <kbd>ESC</kbd>, <kbd>Space</kbd> or <kbd>P</kbd> to resume</div>
+    </div>
+  </div>
+
+  <div id="fps-counter">60 fps</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
