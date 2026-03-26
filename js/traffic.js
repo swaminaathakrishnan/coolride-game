@@ -163,7 +163,7 @@ export class Traffic {
       this.scene.add(mesh);
       this.vehicles.push({
         mesh, z: SPAWN_Z, type: 'car', laneX,
-        speed: ROAD_SPEED + 18,    // appears to overtake the player
+        speed: ROAD_SPEED + 28,    // appears to overtake the player
         hasFlashed: false,
       });
     } else {
@@ -182,9 +182,9 @@ export class Traffic {
   }
 
   update(dt) {
-    // Spawn interval: ~3 s for cars, ~10 s for cyclists
+    // Spawn interval: ~2 s for cars (50% faster), ~10 s for cyclists
     this.spawnTimer += dt;
-    const interval = this.theme === 'hot' ? 3.2 : 10.0;
+    const interval = this.theme === 'hot' ? 2.13 : 10.0;
     if (this.spawnTimer >= interval) {
       this.spawnTimer = 0;
       this._spawn();

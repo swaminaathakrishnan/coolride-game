@@ -119,6 +119,9 @@ function startHotRoute() {
   environment.setTheme('hot');
   traffic.setTheme('hot');
   collectibles.setActive(false);
+  collectibles.setHeatActive(true);
+  collectibles.onHit = dmg => { energy = Math.max(0, energy - dmg); };
+  renderer.showSkyline(selection.routeKey === 'cbd');
   hud.show();
   hud.setRouteLabel('hot', ROUTES[selection.routeKey].name);
   hud.setEnergy(100);
@@ -140,8 +143,10 @@ function startCoolRoute() {
   road.setTheme('cool');
   environment.setTheme('cool');
   traffic.setTheme('cool');
+  collectibles.setHeatActive(false);
   collectibles.setActive(true);
   collectibles.onCollect = boost => { energy = Math.min(100, energy + boost); };
+  renderer.showSkyline(selection.routeKey === 'cbd');
   hud.show();
   hud.setRouteLabel('cool', ROUTES[selection.routeKey].name);
   hud.setEnergy(100);
