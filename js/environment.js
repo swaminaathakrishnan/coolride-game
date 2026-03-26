@@ -87,8 +87,8 @@ function makeWaterStrip(length = 30) {
 // ── Object spec tables per environment theme ──
 
 const HOT_OBJECTS = [
-  { fn: () => makeTree(3, 1, 0x8D9E60),  freq: 0.10, sides: 'both',  offX: 1.5, scatter: 2 },
-  { fn: makeBuilding,                     freq: 0.18, sides: 'both',  offX: 3.5, scatter: 2 },
+  { fn: () => makeTree(3, 1, 0x8D9E60),  freq: 0.10, sides: 'both',  offX: 0.2, scatter: 0.4 },
+  { fn: makeBuilding,                     freq: 0.60, sides: 'both',  offX: 0.5, scatter: 0.8 },
   { fn: makeConcreteBarrier,              freq: 0.30, sides: 'both',  offX: 0.3, scatter: 0.5 },
 ];
 
@@ -140,19 +140,21 @@ export class Environment {
 
     if (isCanyon) {
       // CBD urban heat canyon: tall varied buildings wall-to-wall, no trees.
+      // offX=0.3 places buildings right at the road shoulder (x=±7.3) so they
+      // remain inside the view frustum as they approach — fixing the "disappear" bug.
       specs.push({
         fn: () => {
           const h = 7 + Math.random() * 9;
           const w = 3 + Math.random() * 2;
           return makeBuilding(w, h, 2.5, Math.random() > 0.5 ? 0xB0BEC5 : 0x90A4AE);
         },
-        freq: 0.70, sides: 'both', offX: 3.0, scatter: 1.5,
+        freq: 0.90, sides: 'both', offX: 0.3, scatter: 0.5,
       });
       specs.push({ fn: makeConcreteBarrier, freq: 0.50, sides: 'both', offX: 0.3, scatter: 0.5 });
 
     } else if (isUrbanHot || isConvergence) {
-      // Suburban / mixed urban hot: lower buildings, barriers, very sparse trees.
-      specs.push({ fn: makeBuilding, freq: 0.28, sides: 'both', offX: 3.5, scatter: 2.0 });
+      // Suburban / mixed urban hot: lower buildings at road shoulder, barriers, sparse trees.
+      specs.push({ fn: makeBuilding, freq: 0.60, sides: 'both', offX: 0.5, scatter: 0.8 });
       specs.push({ fn: makeConcreteBarrier, freq: 0.38, sides: 'both', offX: 0.3, scatter: 0.5 });
       specs.push({
         fn: () => makeTree(2.5 + Math.random(), 0.9, 0x8D9E60),
@@ -220,7 +222,7 @@ export class Environment {
 
   update(dt) {
     this.spawnTimer += dt;
-    if (this.spawnTimer > 1.4) {
+    if (this.spawnTimer > 0.9) {
       this.spawnTimer = 0;
       this._spawnObject();
     }

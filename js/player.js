@@ -93,19 +93,19 @@ function buildCyclist() {
   const helmetMat = new THREE.MeshBasicMaterial({ color: 0xFF6F00 });
   const legMat    = new THREE.MeshBasicMaterial({ color: 0x263238 });
 
-  // Torso — above seat, leaning forward (rotation.x negative = top tilts toward −Z)
+  // Torso — upright delivery-worker posture (less aggressive racing tuck)
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.50, 0.20), bodyMat);
-  body.position.set(0, ST_Y + 0.24, ST_Z - 0.06);
-  body.rotation.x = -0.45;   // lean forward into −Z ✓
+  body.position.set(0, ST_Y + 0.24, ST_Z);
+  body.rotation.x = -0.10;   // slight forward lean, mostly upright
   group.userData.body = body;  // stored for sway animation
   group.add(body);
 
-  // Arms — reach forward toward handlebar at (HT_Z − ~0.05)
+  // Arms — reach forward toward handlebar; rotation reduced to match upright torso
   const armGeo = new THREE.BoxGeometry(0.09, 0.30, 0.09);
   [-0.14, 0.14].forEach(dx => {
     const arm = new THREE.Mesh(armGeo, skinMat);
-    arm.position.set(dx, ST_Y + 0.16, ST_Z - 0.24);
-    arm.rotation.x = -0.80;   // arm points toward −Z (forward) ✓
+    arm.position.set(dx, ST_Y + 0.16, ST_Z - 0.22);
+    arm.rotation.x = -0.65;   // less aggressive forward reach to match upright posture
     group.add(arm);
   });
 

@@ -154,37 +154,56 @@ export class Traffic {
     return options[Math.floor(Math.random() * options.length)];
   }
 
+  // ── HOT ROUTE = AC CARS (both outer lanes, dense + fast)
+  // ── COOL ROUTE = rare fellow cyclists only (no cars)
+  _spawnCar(laneX) {
+    const mesh = makeCar();
+    mesh.position.set(laneX, 0, SPAWN_Z);
+    this.scene.add(mesh);
+    this.vehicles.push({
+      mesh, z: SPAWN_Z, type: 'car', laneX,
+      speed: ROAD_SPEED + 28,   // overtakes the player visibly
+      hasFlashed: false,
+    });
+  }
+
   _spawn() {
     if (this.theme === 'hot') {
-      // Spawn a car — moves 18 u/s faster than the road so it overtakes
-      const laneX = this._pickAdjacentLane(1);
-      const mesh  = makeCar();
-      mesh.position.set(laneX, 0, SPAWN_Z);
-      this.scene.add(mesh);
-      this.vehicles.push({
-        mesh, z: SPAWN_Z, type: 'car', laneX,
-        speed: ROAD_SPEED + 28,    // appears to overtake the player
-        hasFlashed: false,
-      });
+      // Always fill BOTH outer lanes so traffic feels oppressive
+      this._spawnCar(-4);
+      this._spawnCar(4);
+      // 40% chance of an extra staggered car mid-lane for extra density
+      if (Math.random() < 0.40) {
+        const extra = Math.random() < 0.5 ? -4 : 4;
+        const mesh  = makeCar();
+        mesh.position.set(extra, 0, SPAWN_Z - 30);  // stagger slightly behind
+        this.scene.add(mesh);
+        this.vehicles.push({
+          mesh, z: SPAWN_Z - 30, type: 'car', laneX: extra,
+          speed: ROAD_SPEED + 28,
+          hasFlashed: false,
+        });
+      }
     } else {
-      // Spawn a fellow cyclist — moves at road speed (appears stationary = player slowly passes)
-      if (Math.random() > 0.25) return;   // rare on cool route
+      // COOL ROUTE: rare fellow cyclists, no cars at all
+      if (Math.random() > 0.25) return;
       const laneX = Math.random() > 0.5 ? -3.5 : 3.5;
       const mesh  = makeFellowCyclist();
       mesh.position.set(laneX, 0, SPAWN_Z);
       this.scene.add(mesh);
       this.vehicles.push({
         mesh, z: SPAWN_Z, type: 'cyclist', laneX,
-        speed: ROAD_SPEED - 4,    // slightly slower → player passes them
+        speed: ROAD_SPEED - 4,
         hasFlashed: false,
       });
     }
   }
 
   update(dt) {
-    // Spawn interval: ~2 s for cars (50% faster), ~10 s for cyclists
+    // Hot: 1.2 s between waves → dense, oppressive car traffic
+    // Cool: 10 s between cyclist spawns → sparse, peaceful
     this.spawnTimer += dt;
-    const interval = this.theme === 'hot' ? 2.13 : 10.0;
+    const interval = this.theme === 'hot' ? 1.2 : 10.0;
     if (this.spawnTimer >= interval) {
       this.spawnTimer = 0;
       this._spawn();

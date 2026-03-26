@@ -77,6 +77,14 @@ function flashHeatHit() {
   setTimeout(() => el.parentNode?.removeChild(el), 500);
 }
 
+function showHeatPenaltyText() {
+  const el = document.createElement('div');
+  el.className = 'heat-penalty-text';
+  el.textContent = '-5% Heat Penalty';
+  document.body.appendChild(el);
+  setTimeout(() => el.parentNode?.removeChild(el), 1100);
+}
+
 // ── Collectibles class ──────────────────────────────────────────────────────
 export class Collectibles {
   constructor(scene) {
@@ -198,6 +206,7 @@ export class Collectibles {
           if (Math.abs(playerX - item.laneX) <= X_THRESHOLD) {
             if (this.onHit) this.onHit(5);
             flashHeatHit();
+            showHeatPenaltyText();
             this._dispose(item.mesh);
             this.scene.remove(item.mesh);
             this._heatItems.splice(i, 1);
